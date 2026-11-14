@@ -1,0 +1,2978 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SkyGlow | Airline Agency</title>
+
+<!-- BOOTSTRAP CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- GOOGLE FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- LEAFLET MAP CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<!-- JQUERY -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- 3D GLOBE LIBRARIES -->
+<script src="https://unpkg.com/globe.gl"></script>
+<script src="https://unpkg.com/topojson-client@3"></script>
+
+<style>
+
+/* ==============================
+   1. BASIC SETTINGS
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+}
+
+body {
+    background: #080b20;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+:root {
+    --cyan: #00f5ff;
+    --purple: #b026ff;
+    --pink: #ff36b7;
+    --dark: #080b20;
+    --card: #121a36;
+    --light: #cbd5e9;
+}
+
+section {
+    padding: 85px 0;
+}
+
+.section-title {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--cyan);
+    text-align: center;
+    margin-bottom: 45px;
+    text-shadow: 0 0 12px var(--cyan);
+}
+
+.neon-text {
+    color: var(--cyan);
+    text-shadow: 0 0 10px var(--cyan);
+}
+
+.small-text {
+    color: var(--light);
+    font-size: 14px;
+}
+
+/* ==============================
+   2. BUTTONS
+============================== */
+
+.neon-btn {
+    display: inline-block;
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    padding: 11px 24px;
+    border-radius: 30px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.neon-btn:hover {
+    background: var(--cyan);
+    color: var(--dark);
+    box-shadow: 0 0 15px var(--cyan), 0 0 25px #00f5ff55;
+    transform: translateY(-2px);
+}
+
+.pink-btn {
+    color: var(--pink);
+    border-color: var(--pink);
+}
+
+.pink-btn:hover {
+    background: var(--pink);
+    color: white;
+    box-shadow: 0 0 15px var(--pink);
+}
+
+.purple-btn {
+    color: var(--purple);
+    border-color: var(--purple);
+}
+
+.purple-btn:hover {
+    background: var(--purple);
+    color: white;
+    box-shadow: 0 0 15px var(--purple);
+}
+
+/* ==============================
+   3. NAVBAR
+============================== */
+
+.navbar {
+    background: rgba(5, 8, 25, .97);
+    box-shadow: 0 0 15px #00f5ff55;
+    padding: 13px 0;
+}
+
+.navbar-brand {
+    color: var(--cyan) !important;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 23px;
+    font-weight: bold;
+    text-shadow: 0 0 12px var(--cyan);
+}
+
+.nav-link {
+    color: white !important;
+    font-size: 13px;
+    margin: 0 4px;
+    transition: .3s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--cyan) !important;
+    text-shadow: 0 0 10px var(--cyan);
+}
+
+.navbar-toggler {
+    background: var(--cyan);
+}
+
+#authButton {
+    white-space: nowrap;
+}
+
+/* ==============================
+   4. HOME SECTION
+============================== */
+
+.home {
+    min-height: 690px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    background:
+        linear-gradient(rgba(4, 8, 25, .65), rgba(4, 8, 25, .85)),
+        url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1800') center/cover;
+    overflow: hidden;
+}
+
+.home h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(30px, 5vw, 58px);
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+.home p {
+    color: #d5e3ff;
+    max-width: 600px;
+    line-height: 1.9;
+    margin: 20px 0 30px;
+}
+
+.plane {
+    position: fixed;
+    top: -100px;
+    left: 72%;
+    font-size: 65px;
+    filter: drop-shadow(0 0 15px var(--cyan));
+    pointer-events: none;
+    z-index: 999;
+    transform: rotate(135deg);
+    transition: top 0.15s linear;
+}
+
+@keyframes flyDown {
+    0% {
+        top: -90px;
+        transform: translateX(0) rotate(135deg);
+    }
+
+    50% {
+        transform: translateX(22px) rotate(135deg);
+    }
+
+    100% {
+        top: 110%;
+        transform: translateX(0) rotate(135deg);
+    }
+}
+
+/* ==============================
+   5. BOOKING FORM
+============================== */
+
+.booking-section {
+    padding-top: 0;
+    margin-top: -55px;
+    position: relative;
+    z-index: 5;
+}
+
+.booking-box {
+    background: var(--card);
+    border: 1px solid var(--cyan);
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #00f5ff33;
+}
+
+.form-label {
+    color: var(--cyan);
+    font-size: 14px;
+}
+
+.form-control,
+.form-select {
+    background: var(--dark) !important;
+    color: white !important;
+    border: 1px solid #00d9ff !important;
+    border-radius: 9px;
+    padding: 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--purple) !important;
+    box-shadow: 0 0 10px var(--purple) !important;
+}
+
+.form-control::placeholder {
+    color: #9aabc9;
+}
+
+.form-select option {
+    background: var(--dark);
+    color: white;
+}
+
+.form-control:disabled,
+.form-select:disabled {
+    opacity: .6;
+}
+
+.form-check-input {
+    background-color: var(--dark);
+    border-color: var(--cyan);
+}
+
+.form-check-input:checked {
+    background-color: var(--purple);
+    border-color: var(--purple);
+}
+
+/* ==============================
+   6. ABOUT SECTION
+============================== */
+
+.about-img {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    border: 1px solid var(--cyan);
+    border-radius: 20px;
+    box-shadow: 0 0 18px #00f5ff55;
+}
+
+.about-text {
+    color: var(--light);
+    line-height: 1.9;
+}
+
+/* ==============================
+   7. DESTINATION CARDS
+============================== */
+
+.destinations-section {
+    background: #0c112b;
+}
+
+.destination-card {
+    background: var(--card);
+    border: 1px solid #00f5ff77;
+    border-radius: 16px;
+    overflow: hidden;
+    height: 100%;
+    transition: .4s;
+}
+
+.destination-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 0 20px #00f5ff77;
+}
+
+.destination-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    transition: .5s;
+}
+
+.destination-card:hover img {
+    transform: scale(1.08);
+}
+
+.card-content {
+    padding: 20px;
+}
+
+.card-content h4 {
+    color: var(--cyan);
+}
+
+.card-content p {
+    color: var(--light);
+    min-height: 55px;
+    font-size: 14px;
+}
+
+/* ==============================
+   8. SERVICES
+============================== */
+
+.services-section {
+    background: #080b20;
+}
+
+.service-box {
+    background: var(--card);
+    border: 1px solid var(--purple);
+    border-radius: 16px;
+    padding: 35px 20px;
+    text-align: center;
+    height: 100%;
+    transition: .4s;
+}
+
+.service-box:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 0 20px #b026ff77;
+}
+
+.service-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.service-box h4 {
+    color: var(--pink);
+}
+
+.service-box p {
+    color: var(--light);
+    font-size: 14px;
+}
+
+/* ==============================
+   9. OFFERS
+============================== */
+
+.offers-section {
+    background: #0c112b;
+}
+
+.offer-box {
+    background: linear-gradient(135deg, #18244b, #351552);
+    border: 1px solid var(--pink);
+    padding: 35px 20px;
+    text-align: center;
+    border-radius: 18px;
+    height: 100%;
+    transition: .4s;
+}
+
+.offer-box:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 20px #ff36b777;
+}
+
+.offer-box h3 {
+    color: var(--pink);
+}
+
+.offer-box h2 {
+    color: var(--cyan);
+    font-size: 42px;
+    margin: 15px 0;
+}
+
+/* ==============================
+   10. FLIGHT RESULTS
+============================== */
+
+.result-card {
+    background: #0b122b;
+    border: 1px solid var(--purple);
+    padding: 22px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    transition: .3s;
+}
+
+.result-card:hover {
+    box-shadow: 0 0 15px #b026ff66;
+}
+
+.result-card h5 {
+    color: var(--cyan);
+}
+
+.result-card p {
+    color: var(--light);
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.price {
+    font-size: 22px;
+    color: var(--pink);
+    font-weight: bold;
+}
+
+.flight-line {
+    border-bottom: 1px dashed var(--cyan);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+.result-heading {
+    color: var(--cyan);
+    margin-bottom: 20px;
+}
+
+/* ==============================
+   11. MAP
+============================== */
+
+.map-section {
+    background: #0c112b;
+}
+
+.map-info {
+    text-align: center;
+    color: var(--light);
+    margin-bottom: 25px;
+}
+
+#map {
+    width: 100%;
+    height: 430px;
+    min-height: 300px;
+    display: block;
+    position: relative;
+    border: 2px solid var(--cyan);
+    border-radius: 16px;
+    overflow: hidden;
+    z-index: 1;
+    background: #dce8ed;
+}
+
+#map .leaflet-container {
+    font-family: 'Poppins', sans-serif;
+}
+
+.leaflet-control-attribution {
+    font-size: 10px !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+    background: #101832;
+    color: white;
+}
+
+.leaflet-popup-content b {
+    color: #00b9cc;
+}
+
+
+/* ==============================
+   SKYGLOW TRANSPARENT 3D GLOBE
+============================== */
+#skyMapCanvas { position:relative; min-height:500px; overflow:hidden; background:radial-gradient(ellipse at center,rgba(13,54,78,.34),rgba(5,18,34,.14) 65%,transparent 100%); }
+#globeViz { position:absolute; inset:0; width:100%; height:100%; min-height:500px; }
+#globeViz canvas { display:block; outline:none; }
+.globe-loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#c8f7ff; font-size:13px; letter-spacing:1px; pointer-events:none; text-align:center; padding:20px; z-index:2; }
+.globe-loading.hidden { display:none; }
+.globe-hint { position:absolute; right:16px; bottom:14px; z-index:3; color:#b5dbe6; font-size:9px; letter-spacing:1px; pointer-events:none; text-shadow:0 1px 4px #001; }
+.nav-link { position:relative; }
+.nav-link.active::after { content:""; position:absolute; left:8px; right:8px; bottom:1px; height:2px; border-radius:4px; background:var(--cyan); box-shadow:0 0 9px var(--cyan); }
+@media(max-width:850px){ #skyMapCanvas,#globeViz { min-height:390px; } }
+@media(max-width:520px){ #skyMapCanvas,#globeViz { min-height:310px; } .globe-hint { font-size:8px; } }
+
+/* ==============================
+   SKYGLOW CUSTOM ROUTE MAP
+============================== */
+.sky-map-shell {
+    background: #071426;
+    border: 1px solid rgba(31, 215, 232, .42);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 18px 55px rgba(0,0,0,.32), 0 0 28px rgba(0,190,220,.08);
+}
+.sky-map-topbar, .sky-map-footer {
+    min-height: 48px; padding: 12px 20px; display: flex;
+    align-items: center; justify-content: space-between; gap: 12px;
+    color: #9ab7ca; background: #0b1d33; font-size: 11px;
+    letter-spacing: 1.3px; font-weight: 700;
+}
+.map-live-dot { display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:#25e6b8; margin-right:9px; box-shadow:0 0 12px #25e6b8; }
+.map-top-label { color:#e7fbff; }
+.map-top-right b { color:#21d7e8; margin-left:7px; }
+.sky-map-layout { display:grid; grid-template-columns:minmax(0, 1fr) 285px; min-height:440px; }
+.sky-map-canvas { position:relative; min-height:440px; overflow:hidden;
+    background:radial-gradient(ellipse at 52% 48%, #123653 0%, #0b2038 55%, #071426 100%); }
+.map-grid { position:absolute; inset:0; opacity:.2; pointer-events:none;
+    background-image:linear-gradient(rgba(72,174,203,.22) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(72,174,203,.22) 1px,transparent 1px);
+    background-size:42px 42px; }
+.world-art { position:absolute; width:100%; height:100%; inset:0; }
+.continents { opacity:.95; }
+.route-lines path { animation:routeDash 24s linear infinite; }
+@keyframes routeDash { to { stroke-dashoffset:-180; } }
+.map-point { cursor:pointer; outline:none; }
+.point-core { fill:#25e5ed; stroke:#d9ffff; stroke-width:2; filter:url(#softGlow); }
+.point-pulse { fill:none; stroke:#20e3ec; stroke-width:1.5; opacity:.55; animation:pointPulse 2.3s ease-out infinite; }
+@keyframes pointPulse { 0% { transform:scale(.6); opacity:.8; } 100% { transform:scale(2.2); opacity:0; } }
+.map-point text { fill:#e9fbff; font:700 10px Arial,sans-serif; letter-spacing:1px;
+    paint-order:stroke; stroke:#071426; stroke-width:3px; stroke-linejoin:round; }
+.map-point.selected .point-core { fill:#ffcc66; stroke:#fff3cf; }
+.map-point.selected text { fill:#ffdf9b; }
+.map-compass { position:absolute; right:18px; top:18px; width:42px; height:42px;
+    border:1px solid rgba(119,205,224,.3); border-radius:50%; display:flex;
+    flex-direction:column; align-items:center; justify-content:center; color:#9cc6d7; font-size:9px; }
+.map-compass i { color:#25dbe8; font-size:15px; font-style:normal; line-height:13px; }
+.map-scale { position:absolute; left:18px; bottom:16px; color:#b4d2df; font-size:9px; letter-spacing:1.4px; }
+.map-scale span { color:#31dfc0; margin-left:12px; }
+.map-destination-panel { background:#0c1c30; border-left:1px solid rgba(65,157,185,.22); padding:18px 14px; }
+.destination-heading { display:flex; justify-content:space-between; align-items:center;
+    color:#e7faff; font-size:11px; letter-spacing:1.2px; font-weight:800; margin:0 4px 12px; }
+.destination-heading small { color:#6f9bad; font-size:8px; }
+.destination-list { display:flex; flex-direction:column; gap:5px; max-height:285px; overflow-y:auto; padding-right:3px; }
+.destination-item { width:100%; display:flex; align-items:center; gap:10px; text-align:left;
+    border:1px solid transparent; background:transparent; border-radius:9px; padding:8px;
+    color:#d8eaf1; cursor:pointer; transition:.2s; }
+.destination-item:hover, .destination-item.active { background:rgba(23,193,215,.11);
+    border-color:rgba(32,213,229,.4); }
+.destination-code { width:38px; flex:0 0 38px; text-align:center; padding:7px 2px;
+    border-radius:6px; color:#20d8e7; background:#102d45; font-size:10px; font-weight:800; }
+.destination-name { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.destination-name b { font-size:11px; font-weight:700; }
+.destination-name small { color:#7899aa; font-size:9px; }
+.destination-arrow { margin-left:auto; color:#29d6e3; font-size:15px; }
+.destination-detail { margin-top:13px; padding:13px; border-radius:10px;
+    background:linear-gradient(135deg,rgba(24,176,202,.14),rgba(18,48,74,.5));
+    border:1px solid rgba(38,191,210,.24); }
+.detail-kicker { color:#42cddd; font-size:8px; letter-spacing:1.5px; font-weight:800; }
+.destination-detail h3 { color:#f0fbff; font-size:16px; margin:7px 0 4px; }
+.destination-detail p { color:#91adbd; font-size:10px; margin:0 0 11px; }
+.detail-status { color:#55d9c0; font-size:8px; letter-spacing:1px; font-weight:800; }
+.detail-status i { display:inline-block; width:6px; height:6px; background:#55d9c0; border-radius:50%; margin-right:5px; }
+.sky-map-footer { border-top:1px solid rgba(65,157,185,.2); font-size:9px; }
+@media(max-width:850px) {
+    .sky-map-layout { grid-template-columns:1fr; }
+    .sky-map-canvas { min-height:360px; }
+    .map-destination-panel { border-left:0; border-top:1px solid rgba(65,157,185,.22); }
+    .destination-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-height:220px; }
+}
+@media(max-width:520px) {
+    .sky-map-topbar,.sky-map-footer { padding:11px 12px; font-size:8px; }
+    .sky-map-canvas { min-height:270px; }
+    .map-point text { font-size:8px; }
+    .destination-list { grid-template-columns:1fr; }
+    .map-scale { font-size:7px; left:9px; }
+    .map-scale span { margin-left:5px; }
+}
+
+/* ==============================
+   12. DASHBOARD
+============================== */
+
+.booking-record {
+    background: var(--card);
+    border: 1px solid var(--cyan);
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 15px;
+    transition: .3s;
+}
+
+.booking-record:hover {
+    box-shadow: 0 0 15px #00f5ff55;
+}
+
+.booking-record h5 {
+    color: var(--cyan);
+}
+
+.booking-record p {
+    color: var(--light);
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.status-confirmed {
+    color: #00f5a0 !important;
+}
+
+.status-cancelled {
+    color: #ff6688 !important;
+}
+
+.empty-message {
+    text-align: center;
+    color: #aab8d2;
+    background: var(--card);
+    border: 1px dashed var(--cyan);
+    padding: 30px;
+    border-radius: 15px;
+}
+
+.dashboard-stats {
+    background: var(--card);
+    border: 1px solid var(--purple);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.dashboard-stats h3 {
+    color: var(--cyan);
+}
+
+/* ==============================
+   13. CONTACT
+============================== */
+
+.contact-section {
+    background: #0c112b;
+}
+
+.contact-box {
+    background: var(--card);
+    border: 1px solid var(--cyan);
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 0 15px #00f5ff22;
+}
+
+/* ==============================
+   14. LOGIN MODAL
+============================== */
+
+.modal-content {
+    background: #101832;
+    color: white;
+    border: 1px solid var(--cyan);
+    border-radius: 18px;
+    box-shadow: 0 0 25px #00f5ff55;
+}
+
+.modal-header,
+.modal-footer {
+    border-color: #00f5ff44;
+}
+
+.btn-close {
+    filter: invert(1);
+}
+
+.switch-link {
+    color: var(--cyan);
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.auth-icon {
+    font-size: 40px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+/* ==============================
+   15. FOOTER
+============================== */
+
+footer {
+    background: #050817;
+    text-align: center;
+    padding: 35px 10px;
+    border-top: 1px solid var(--cyan);
+    color: var(--light);
+}
+
+footer h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--cyan);
+    text-shadow: 0 0 10px var(--cyan);
+}
+
+.footer-links a {
+    color: var(--cyan);
+    text-decoration: none;
+    margin: 0 10px;
+}
+
+.footer-links a:hover {
+    color: var(--pink);
+}
+
+/* ==============================
+   16. ANIMATIONS
+============================== */
+
+.fade-up {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity .8s ease, transform .8s ease;
+}
+
+.fade-up.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.glow {
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from {
+        text-shadow: 0 0 5px var(--cyan);
+    }
+
+    to {
+        text-shadow: 0 0 20px var(--cyan),
+                     0 0 35px var(--purple);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ==============================
+   17. RESPONSIVE DESIGN
+============================== */
+
+@media(max-width: 991px) {
+
+    .navbar-nav {
+        padding: 15px 0;
+        align-items: flex-start !important;
+    }
+
+    .nav-link {
+        padding: 9px 0;
+    }
+
+    #authButton {
+        margin-top: 10px;
+    }
+
+}
+
+@media(max-width: 768px) {
+
+    section {
+        padding: 65px 0;
+    }
+
+    .home {
+        min-height: 600px;
+    }
+
+    .home h1 {
+        font-size: 34px;
+    }
+
+    .plane {
+        font-size: 42px;
+    }
+
+    .booking-box {
+        padding: 22px 15px;
+    }
+
+    .about-img {
+        height: 270px;
+    }
+
+    .destination-card img {
+        height: 200px;
+    }
+
+    #map {
+        height: 340px;
+    }
+
+    .contact-box {
+        padding: 22px 15px;
+    }
+
+}
+
+@media(max-width: 480px) {
+
+    .navbar-brand {
+        font-size: 19px;
+    }
+
+    .home h1 {
+        font-size: 29px;
+    }
+
+    .home p {
+        font-size: 14px;
+    }
+
+    .neon-btn {
+        padding: 9px 15px;
+        font-size: 12px;
+    }
+
+    .offer-box h2 {
+        font-size: 32px;
+    }
+
+    #map {
+        height: 300px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =================================
+     NAVBAR
+================================= -->
+
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+
+<div class="container">
+
+<a class="navbar-brand" href="#home">✈ SKYGLOW</a>
+
+<button class="navbar-toggler" type="button"
+data-bs-toggle="collapse" data-bs-target="#menu"
+aria-controls="menu" aria-expanded="false"
+aria-label="Toggle navigation">
+
+<span class="navbar-toggler-icon"></span>
+
+</button>
+
+<div class="collapse navbar-collapse" id="menu">
+
+<ul class="navbar-nav ms-auto align-items-lg-center">
+
+<li class="nav-item">
+<a class="nav-link" href="#home">Home</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#about">About</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#destinations">Destinations</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#services">Services</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#offers">Offers</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#map-section">Map</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#myBookings">My Bookings</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#contact">Contact</a>
+</li>
+
+<li class="nav-item ms-lg-2">
+<button class="neon-btn" id="authButton">
+Login / Sign Up
+</button>
+</li>
+
+</ul>
+
+</div>
+</div>
+</nav>
+
+
+<!-- =================================
+     HOME
+================================= -->
+
+<section class="home" id="home">
+
+<div class="plane">✈️</div>
+
+<div class="container">
+
+<div class="row">
+
+<div class="col-lg-9">
+
+<p class="hero-label">WELCOME TO SKYGLOW AIRLINE AGENCY</p>
+
+<h1 class="glow">
+EXPLORE THE WORLD
+<br>
+WITH <span class="neon-text">SKYGLOW</span>
+</h1>
+
+<p>
+Your dream journey starts here! Discover beautiful
+destinations, compare demo flight options and plan
+your next adventure with SkyGlow.
+</p>
+
+<a href="#booking" class="neon-btn">
+Book Your Flight ✈
+</a>
+
+<a href="#destinations" class="neon-btn pink-btn ms-2">
+Explore More
+</a>
+
+</div>
+
+</div>
+</div>
+</section>
+
+
+<!-- =================================
+     BOOKING FORM
+================================= -->
+
+<section class="booking-section container" id="booking">
+
+<div class="booking-box">
+
+<h2 class="section-title">BOOK YOUR FLIGHT</h2>
+
+<form id="bookingForm">
+
+<div class="row g-3">
+
+<div class="col-md-6 col-lg-3">
+
+<label class="form-label">From</label>
+
+<select class="form-select" id="from" required>
+
+<option value="">Select City</option>
+<option>Karachi</option>
+<option>Lahore</option>
+<option>Islamabad</option>
+<option>Dubai</option>
+<option>London</option>
+<option>Paris</option>
+<option>Istanbul</option>
+<option>Kuala Lumpur</option>
+<option>Zurich</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 col-lg-3">
+
+<label class="form-label">To</label>
+
+<select class="form-select" id="to" required>
+
+<option value="">Select Destination</option>
+<option>Karachi</option>
+<option>Lahore</option>
+<option>Islamabad</option>
+<option>Dubai</option>
+<option>London</option>
+<option>Paris</option>
+<option>Istanbul</option>
+<option>Kuala Lumpur</option>
+<option>Zurich</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 col-lg-2">
+
+<label class="form-label">Trip Type</label>
+
+<select class="form-select" id="tripType">
+
+<option value="One Way">One Way</option>
+<option value="Round Trip">Round Trip</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 col-lg-2">
+
+<label class="form-label">Departure</label>
+
+<input type="date" class="form-control"
+id="departure" required>
+
+</div>
+
+<div class="col-md-6 col-lg-2">
+
+<label class="form-label">Return</label>
+
+<input type="date" class="form-control"
+id="returnDate" disabled>
+
+</div>
+
+<div class="col-md-6 col-lg-3">
+
+<label class="form-label">Passengers</label>
+
+<input type="number" class="form-control"
+id="passengers" value="1" min="1" max="9" required>
+
+</div>
+
+<div class="col-md-6 col-lg-3">
+
+<label class="form-label">Cabin Class</label>
+
+<select class="form-select" id="cabin">
+
+<option>Economy</option>
+<option>Business</option>
+<option>First Class</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 col-lg-3 d-flex align-items-end">
+
+<button type="submit" class="neon-btn w-100">
+Search Flights ✈
+</button>
+
+</div>
+
+<div class="col-12">
+
+<p class="small-text mb-0">
+Demo flight search: prices and flight schedules are illustrative.
+</p>
+
+</div>
+
+</div>
+
+</form>
+
+<div id="searchResults" class="mt-4"></div>
+
+</div>
+</section>
+
+
+<!-- =================================
+     ABOUT
+================================= -->
+
+<section id="about">
+
+<div class="container">
+
+<h2 class="section-title">ABOUT SKYGLOW</h2>
+
+<div class="row align-items-center g-4">
+
+<div class="col-md-6 fade-up">
+
+<img class="about-img"
+src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1000"
+alt="Passenger airplane flying above clouds">
+
+</div>
+
+<div class="col-md-6 fade-up">
+
+<h2 class="neon-text">Travel Beyond Limits</h2>
+
+<p class="about-text">
+Welcome to SkyGlow Airline Agency! We are passionate
+about helping travellers discover new places and
+enjoy memorable journeys.
+</p>
+
+<p class="about-text">
+Our website allows visitors to explore destinations,
+search sample flights and manage their demo bookings
+through a simple and modern interface.
+</p>
+
+<p class="about-text">
+From exciting city adventures to peaceful holidays,
+your next journey begins with SkyGlow!
+</p>
+
+<a href="#contact" class="neon-btn">Contact Us</a>
+
+</div>
+</div>
+</div>
+</section>
+
+
+<!-- =================================
+     DESTINATIONS
+================================= -->
+
+<section class="destinations-section" id="destinations">
+
+<div class="container">
+
+<h2 class="section-title">POPULAR DESTINATIONS</h2>
+
+<div class="row g-4">
+
+<!-- DUBAI -->
+
+<div class="col-sm-6 col-lg-4 fade-up">
+
+<div class="destination-card">
+
+<img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=700"
+alt="Dubai skyline">
+
+<div class="card-content">
+
+<h4>Dubai</h4>
+
+<p>Discover luxury, shopping and beautiful skyscrapers.</p>
+
+<button class="neon-btn book-destination"
+data-city="Dubai">Book Now</button>
+
+</div>
+</div>
+</div>
+
+<!-- PARIS -->
+
+<div class="col-sm-6 col-lg-4 fade-up">
+
+<div class="destination-card">
+
+<img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=700"
+alt="Paris Eiffel Tower">
+
+<div class="card-content">
+
+<h4>Paris</h4>
+
+<p>Experience the romantic city and Eiffel Tower.</p>
+
+<button class="neon-btn book-destination"
+data-city="Paris">Book Now</button>
+
+</div>
+</div>
+</div>
+
+<!-- LONDON -->
+
+<div class="col-sm-6 col-lg-4 fade-up">
+
+<div class="destination-card">
+
+<img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=700"
+alt="London">
+
+<div class="card-content">
+
+<h4>London</h4>
+
+<p>Explore history, culture and famous landmarks.</p>
+
+<button class="neon-btn book-destination"
+data-city="London">Book Now</button>
+
+</div>
+</div>
+</div>
+
+<!-- ISTANBUL -->
+
+<div class="col-sm-6 col-lg-4 fade-up">
+
+<div class="destination-card">
+
+<img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=700"
+alt="Istanbul">
+
+<div class="card-content">
+
+<h4>Istanbul</h4>
+
+<p>Enjoy beautiful architecture and Turkish culture.</p>
+
+<button class="neon-btn book-destination"
+data-city="Istanbul">Book Now</button>
+
+</div>
+</div>
+</div>
+
+<!-- MALAYSIA -->
+
+<div class="col-sm-6 col-lg-4 fade-up">
+
+<div class="destination-card">
+
+<img src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=700"
+alt="Kuala Lumpur">
+
+<div class="card-content">
+
+<h4>Kuala Lumpur</h4>
+
+<p>Discover tropical beauty and modern city life.</p>
+
+<button class="neon-btn book-destination"
+data-city="Kuala Lumpur">Book Now</button>
+
+</div>
+</div>
+</div>
+
+<!-- SWITZERLAND -->
+
+<div class="col-sm-6 col-lg-4 fade-up">
+
+<div class="destination-card">
+
+<img src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=700"
+alt="Switzerland">
+
+<div class="card-content">
+
+<h4>Zurich</h4>
+
+<p>Explore beautiful mountains, lakes and scenery.</p>
+
+<button class="neon-btn book-destination"
+data-city="Zurich">Book Now</button>
+
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+
+<!-- =================================
+     SERVICES
+================================= -->
+
+<section class="services-section" id="services">
+
+<div class="container">
+
+<h2 class="section-title">OUR SERVICES</h2>
+
+<div class="row g-4">
+
+<div class="col-md-4 fade-up">
+
+<div class="service-box">
+
+<div class="service-icon">✈️</div>
+
+<h4>Flight Booking</h4>
+
+<p>Explore sample domestic and international flights.</p>
+
+</div>
+</div>
+
+<div class="col-md-4 fade-up">
+
+<div class="service-box">
+
+<div class="service-icon">🏨</div>
+
+<h4>Hotel Booking</h4>
+
+<p>Discover comfortable hotels for your holidays.</p>
+
+</div>
+</div>
+
+<div class="col-md-4 fade-up">
+
+<div class="service-box">
+
+<div class="service-icon">🌍</div>
+
+<h4>Tour Packages</h4>
+
+<p>Explore amazing destinations and travel experiences.</p>
+
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+
+<!-- =================================
+     OFFERS
+================================= -->
+
+<section class="offers-section" id="offers">
+
+<div class="container">
+
+<h2 class="section-title">SPECIAL OFFERS</h2>
+
+<div class="row g-4">
+
+<div class="col-md-6 fade-up">
+
+<div class="offer-box">
+
+<h3>International Flights</h3>
+
+<h2>20% OFF</h2>
+
+<p class="small-text">
+Discover exciting sample international travel deals.
+</p>
+
+<a href="#booking" class="neon-btn pink-btn">Explore Deals</a>
+
+</div>
+</div>
+
+<div class="col-md-6 fade-up">
+
+<div class="offer-box">
+
+<h3>Family Packages</h3>
+
+<h2>30% OFF</h2>
+
+<p class="small-text">
+Plan an unforgettable family holiday.
+</p>
+
+<a href="#booking" class="neon-btn pink-btn">Explore Deals</a>
+
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+
+<!-- =================================
+     WORLD MAP
+================================= -->
+
+<section class="map-section" id="map-section">
+<div class="container">
+    <h2 class="section-title">EXPLORE OUR WORLD MAP</h2>
+    <p class="map-info">Discover SkyGlow destinations and explore our international flight network.</p>
+
+    <div class="sky-map-shell">
+        <div class="sky-map-topbar">
+            <div>
+                <span class="map-live-dot"></span>
+                <span class="map-top-label">SKYGLOW FLIGHT NETWORK</span>
+            </div>
+            <span class="map-top-right">GLOBAL DESTINATIONS <b>09</b></span>
+        </div>
+
+        <div class="sky-map-layout">
+            <div class="sky-map-canvas" id="skyMapCanvas">
+                <div class="map-grid"></div>
+                <div id="globeViz" aria-label="Interactive transparent 3D globe with country borders and names"></div>
+                <div class="globe-loading" id="globeLoading">Loading interactive 3D world globe…</div>
+                <div class="globe-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+            </div>
+
+            <aside class="map-destination-panel">
+                <div class="destination-heading">
+                    <span>OUR DESTINATIONS</span>
+                    <small>SELECT A CITY</small>
+                </div>
+                <div class="destination-list" id="destinationList">
+                    <button class="destination-item active" data-city="Karachi"><span class="destination-code">KHI</span><span class="destination-name"><b>Karachi</b><small>Pakistan · Main Hub</small></span><span class="destination-arrow">↗</span></button>
+                    <button class="destination-item" data-city="Lahore"><span class="destination-code">LHE</span><span class="destination-name"><b>Lahore</b><small>Pakistan</small></span><span class="destination-arrow">↗</span></button>
+                    <button class="destination-item" data-city="Islamabad"><span class="destination-code">ISB</span><span class="destination-name"><b>Islamabad</b><small>Pakistan</small></span><span class="destination-arrow">↗</span></button>
+                    <button class="destination-item" data-city="Dubai"><span class="destination-code">DXB</span><span class="destination-name"><b>Dubai</b><small>United Arab Emirates</small></span><span class="destination-arrow">↗</span></button>
+                    <button class="destination-item" data-city="London"><span class="destination-code">LHR</span><span class="destination-name"><b>London</b><small>United Kingdom</small></span><span class="destination-arrow">↗</span></button>
+                    <button class="destination-item" data-city="Paris"><span class="destination-code">CDG</span><span class="destination-name"><b>Paris</b><small>France</small></span><span class="destination-arrow">↗</span></button>
+                    <button class="destination-item" data-city="Istanbul"><span class="destination-code">IST</span><span class="destination-name"><b>Istanbul</b><small>Türkiye</small></span><span class="destination-arrow">↗</span></button>
+                    <button class="destination-item" data-city="Kuala Lumpur"><span class="destination-code">KUL</span><span class="destination-name"><b>Kuala Lumpur</b><small>Malaysia</small></span><span class="destination-arrow">↗</span></button>
+                    <button class="destination-item" data-city="Zurich"><span class="destination-code">ZRH</span><span class="destination-name"><b>Zurich</b><small>Switzerland</small></span><span class="destination-arrow">↗</span></button>
+                </div>
+                <div class="destination-detail" id="destinationDetail">
+                    <span class="detail-kicker">SELECTED DESTINATION</span>
+                    <h3 id="selectedCity">Karachi, Pakistan</h3>
+                    <p id="selectedAirport">Jinnah International Airport</p>
+                    <span class="detail-status"><i></i> SKY GLOW DESTINATION</span>
+                </div>
+            </aside>
+        </div>
+        <div class="sky-map-footer"><span>✈ &nbsp; CONNECTING THE WORLD</span><span>MAP ILLUSTRATION · NOT FOR NAVIGATION</span></div>
+    </div>
+</div>
+</section>
+
+
+<!-- =================================
+     MY BOOKINGS DASHBOARD
+================================= -->
+
+<section id="myBookings">
+
+<div class="container">
+
+<h2 class="section-title">MY BOOKINGS DASHBOARD</h2>
+
+<div id="dashboardStats" class="row g-3 mb-4"></div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+<h4 class="neon-text mb-0">My Flight Records</h4>
+
+<select class="form-select" id="bookingFilter"
+style="max-width:190px;">
+
+<option value="All">All Bookings</option>
+<option value="Confirmed">Confirmed</option>
+<option value="Cancelled">Cancelled</option>
+
+</select>
+
+</div>
+
+<div id="myBookingsList">
+
+<p class="empty-message">
+Please login to view your bookings.
+</p>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- =================================
+     CONTACT
+================================= -->
+
+<section class="contact-section" id="contact">
+
+<div class="container">
+
+<h2 class="section-title">CONTACT US</h2>
+
+<div class="row justify-content-center">
+
+<div class="col-lg-8">
+
+<div class="contact-box">
+
+<form id="contactForm">
+
+<div class="mb-3">
+
+<label class="form-label">Full Name</label>
+
+<input type="text" class="form-control"
+id="contactName" placeholder="Enter your name"
+maxlength="60" required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Email Address</label>
+
+<input type="email" class="form-control"
+id="contactEmail" placeholder="Enter your email"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Subject</label>
+
+<input type="text" class="form-control"
+id="contactSubject" placeholder="Enter subject"
+maxlength="100" required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Your Message</label>
+
+<textarea class="form-control" id="contactMessage"
+rows="4" maxlength="1000"
+placeholder="Write your message..." required></textarea>
+
+</div>
+
+<button class="neon-btn" type="submit">
+Send Message
+</button>
+
+</form>
+
+<div id="contactResult" class="mt-3"></div>
+
+</div>
+</div>
+</div>
+</div>
+</section>
+
+
+<!-- =================================
+     FOOTER
+================================= -->
+
+<footer>
+
+<div class="container">
+
+<h3>✈ SKYGLOW AIRLINE AGENCY</h3>
+
+<p class="mt-3">Explore The World With Us!</p>
+
+<div class="footer-links mb-3">
+
+<a href="#home">Home</a>
+<a href="#about">About</a>
+<a href="#destinations">Destinations</a>
+<a href="#contact">Contact</a>
+
+</div>
+
+<p>📧 info@skyglow.com</p>
+
+<p>📍 Karachi, Pakistan</p>
+
+<p class="mb-0">
+© 2026 SkyGlow. All Rights Reserved.
+</p>
+
+</div>
+</footer>
+
+
+<!-- =================================
+     LOGIN / SIGNUP MODAL
+================================= -->
+
+<div class="modal fade" id="authModal" tabindex="-1"
+aria-labelledby="modalTitle" aria-hidden="true">
+
+<div class="modal-dialog modal-dialog-centered">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h4 class="neon-text" id="modalTitle">
+Login to SkyGlow
+</h4>
+
+<button type="button" class="btn-close"
+data-bs-dismiss="modal"></button>
+
+</div>
+
+<div class="modal-body">
+
+<div class="auth-icon">✈️</div>
+
+<!-- LOGIN FORM -->
+
+<form id="loginForm">
+
+<div class="mb-3">
+
+<label class="form-label">Email Address</label>
+
+<input type="email" class="form-control"
+id="loginEmail" placeholder="Enter email" required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Password</label>
+
+<input type="password" class="form-control"
+id="loginPassword" placeholder="Enter password"
+required minlength="6">
+
+</div>
+
+<button type="submit" class="neon-btn w-100">
+Login
+</button>
+
+<p class="text-center mt-3 small-text">
+
+Don't have an account?
+
+<span class="switch-link" id="showRegister">Sign Up</span>
+
+</p>
+
+</form>
+
+
+<!-- REGISTER FORM -->
+
+<form id="registerForm" style="display:none;">
+
+<div class="mb-3">
+
+<label class="form-label">Full Name</label>
+
+<input type="text" class="form-control"
+id="registerName" placeholder="Enter full name"
+maxlength="60" required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Email Address</label>
+
+<input type="email" class="form-control"
+id="registerEmail" placeholder="Enter email"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Password</label>
+
+<input type="password" class="form-control"
+id="registerPassword" placeholder="Minimum 6 characters"
+minlength="6" required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Confirm Password</label>
+
+<input type="password" class="form-control"
+id="confirmPassword" placeholder="Confirm password"
+minlength="6" required>
+
+</div>
+
+<button type="submit" class="neon-btn w-100">
+Create Account
+</button>
+
+<p class="text-center mt-3 small-text">
+
+Already registered?
+
+<span class="switch-link" id="showLogin">Login</span>
+
+</p>
+
+</form>
+
+<div id="authMessage" class="mt-3" aria-live="polite"></div>
+
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- =================================
+     BOOTSTRAP JS
+================================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- LEAFLET JS -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<!-- =================================
+     JAVASCRIPT AND JQUERY
+================================= -->
+
+<script>
+
+// ==========================================
+// 1. LOCAL STORAGE
+// ==========================================
+
+let users = JSON.parse(localStorage.getItem("skyUsers")) || [];
+
+let currentUser = JSON.parse(localStorage.getItem("skyCurrentUser")) || null;
+
+let bookings = JSON.parse(localStorage.getItem("skyBookings")) || [];
+
+let searchedFlights = [];
+
+function saveData() {
+
+    localStorage.setItem("skyUsers", JSON.stringify(users));
+
+    localStorage.setItem("skyCurrentUser", JSON.stringify(currentUser));
+
+    localStorage.setItem("skyBookings", JSON.stringify(bookings));
+
+}
+
+
+// Safe HTML text
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+
+    });
+
+}
+
+
+// ==========================================
+// 2. LOGIN AND REGISTER MODAL
+// ==========================================
+
+const authModalElement = document.getElementById("authModal");
+
+const authModal = bootstrap.Modal.getOrCreateInstance(authModalElement);
+
+
+function openLogin() {
+
+    $("#loginForm").show();
+
+    $("#registerForm").hide();
+
+    $("#modalTitle").text("Login to SkyGlow");
+
+    $("#authMessage").html("");
+
+    authModal.show();
+
+}
+
+
+function openRegister() {
+
+    $("#loginForm").hide();
+
+    $("#registerForm").show();
+
+    $("#modalTitle").text("Create Your Account");
+
+    $("#authMessage").html("");
+
+}
+
+
+// Switch to registration
+
+$("#showRegister").click(function() {
+
+    openRegister();
+
+});
+
+
+// Switch to login
+
+$("#showLogin").click(function() {
+
+    openLogin();
+
+});
+
+
+// ==========================================
+// 3. REGISTER ACCOUNT
+// ==========================================
+
+$("#registerForm").submit(function(event) {
+
+    event.preventDefault();
+
+    let name = $("#registerName").val().trim();
+
+    let email = $("#registerEmail").val().trim().toLowerCase();
+
+    let password = $("#registerPassword").val();
+
+    let confirmPassword = $("#confirmPassword").val();
+
+
+    if (name.length < 2) {
+
+        $("#authMessage").html(
+            "<p class='text-danger'>Please enter a valid name.</p>"
+        );
+
+        return;
+
+    }
+
+
+    if (password !== confirmPassword) {
+
+        $("#authMessage").html(
+            "<p class='text-danger'>Passwords do not match!</p>"
+        );
+
+        return;
+
+    }
+
+
+    let existingUser = users.find(function(user) {
+
+        return user.email === email;
+
+    });
+
+
+    if (existingUser) {
+
+        $("#authMessage").html(
+            "<p class='text-danger'>This email is already registered!</p>"
+        );
+
+        return;
+
+    }
+
+
+    let newUser = {
+
+        id: "USER" + Date.now(),
+
+        name: name,
+
+        email: email,
+
+        password: password
+
+    };
+
+
+    users.push(newUser);
+
+    saveData();
+
+
+    $("#registerForm")[0].reset();
+
+    $("#authMessage").html(
+        "<p class='neon-text'>Account created successfully! Please login.</p>"
+    );
+
+
+    setTimeout(function() {
+
+        openLogin();
+
+        $("#loginEmail").val(email);
+
+    }, 900);
+
+});
+
+
+// ==========================================
+// 4. LOGIN ACCOUNT
+// ==========================================
+
+$("#loginForm").submit(function(event) {
+
+    event.preventDefault();
+
+    let email = $("#loginEmail").val().trim().toLowerCase();
+
+    let password = $("#loginPassword").val();
+
+
+    let user = users.find(function(item) {
+
+        return item.email === email &&
+               item.password === password;
+
+    });
+
+
+    if (user) {
+
+        currentUser = {
+
+            id: user.id,
+
+            name: user.name,
+
+            email: user.email
+
+        };
+
+        saveData();
+
+        updateUser();
+
+        $("#loginForm")[0].reset();
+
+        $("#authMessage").html(
+            "<p class='neon-text'>Login successful!</p>"
+        );
+
+
+        setTimeout(function() {
+
+            authModal.hide();
+
+            showBookings();
+
+        }, 700);
+
+    }
+
+    else {
+
+        $("#authMessage").html(
+            "<p class='text-danger'>Incorrect email or password!</p>"
+        );
+
+    }
+
+});
+
+
+// ==========================================
+// 5. LOGIN / LOGOUT BUTTON
+// ==========================================
+
+function updateUser() {
+
+    if (currentUser) {
+
+        $("#authButton").text(
+            "Logout (" + currentUser.name + ")"
+        );
+
+    }
+
+    else {
+
+        $("#authButton").text("Login / Sign Up");
+
+    }
+
+}
+
+
+$("#authButton").click(function() {
+
+    if (currentUser) {
+
+        currentUser = null;
+
+        saveData();
+
+        updateUser();
+
+        showBookings();
+
+        alert("You have logged out successfully!");
+
+    }
+
+    else {
+
+        openLogin();
+
+    }
+
+});
+
+
+// ==========================================
+// 6. RESET MODAL
+// ==========================================
+
+authModalElement.addEventListener("hidden.bs.modal", function() {
+
+    $("#authMessage").html("");
+
+});
+
+
+// ==========================================
+// 7. TRIP TYPE AND DATE VALIDATION
+// ==========================================
+
+let today = new Date().toISOString().split("T")[0];
+
+$("#departure").attr("min", today);
+
+$("#returnDate").attr("min", today);
+
+
+$("#tripType").change(function() {
+
+    if ($(this).val() === "Round Trip") {
+
+        $("#returnDate").prop("disabled", false);
+
+        $("#returnDate").prop("required", true);
+
+    }
+
+    else {
+
+        $("#returnDate").prop("disabled", true);
+
+        $("#returnDate").prop("required", false);
+
+        $("#returnDate").val("");
+
+    }
+
+});
+
+
+$("#departure").on("change", function() {
+
+    let departure = $(this).val();
+
+    $("#returnDate").attr("min", departure);
+
+    if ($("#returnDate").val() &&
+        $("#returnDate").val() < departure) {
+
+        $("#returnDate").val("");
+
+    }
+
+});
+
+
+// ==========================================
+// 8. FLIGHT SEARCH
+// ==========================================
+
+let flightPrices = [35000, 42000, 55000];
+
+let airlineNames = [
+    "SkyGlow Airways",
+    "SkyJet Airlines",
+    "Air World"
+];
+
+
+$("#bookingForm").submit(function(event) {
+
+    event.preventDefault();
+
+
+    let from = $("#from").val();
+
+    let to = $("#to").val();
+
+    let tripType = $("#tripType").val();
+
+    let departure = $("#departure").val();
+
+    let returnDate = $("#returnDate").val();
+
+    let passengers = Number($("#passengers").val());
+
+    let cabin = $("#cabin").val();
+
+
+    if (from === to) {
+
+        alert("Departure and destination cannot be the same!");
+
+        return;
+
+    }
+
+
+    if (departure < today) {
+
+        alert("Please select a valid future departure date!");
+
+        return;
+
+    }
+
+
+    if (tripType === "Round Trip") {
+
+        if (!returnDate || returnDate < departure) {
+
+            alert("Please select a valid return date!");
+
+            return;
+
+        }
+
+    }
+
+
+    if (passengers < 1 || passengers > 9) {
+
+        alert("Please select between 1 and 9 passengers!");
+
+        return;
+
+    }
+
+
+    let multiplier = 1;
+
+    if (cabin === "Business") multiplier = 2;
+
+    if (cabin === "First Class") multiplier = 3;
+
+    if (tripType === "Round Trip") multiplier *= 1.8;
+
+
+    searchedFlights = [];
+
+
+    let output = "";
+
+    output += "<h4 class='result-heading'>Available Demo Flights ✈</h4>";
+
+    output += "<p class='small-text'>";
+
+    output += escapeHTML(from) + " → " + escapeHTML(to);
+
+    output += " | " + escapeHTML(departure);
+
+    output += " | " + passengers + " Passenger(s)";
+
+    output += "</p>";
+
+
+    for (let i = 0; i < 3; i++) {
+
+        let price = Math.round(
+            flightPrices[i] * passengers * multiplier
+        );
+
+
+        let flight = {
+
+            id: "FL" + Date.now() + i,
+
+            airline: airlineNames[i],
+
+            from: from,
+
+            to: to,
+
+            tripType: tripType,
+
+            departure: departure,
+
+            returnDate: returnDate,
+
+            passengers: passengers,
+
+            cabin: cabin,
+
+            price: price
+
+        };
+
+
+        searchedFlights.push(flight);
+
+
+        output += `
+
+        <div class="result-card">
+
+            <div class="row align-items-center g-3">
+
+                <div class="col-md-3">
+
+                    <h5>${escapeHTML(flight.airline)}</h5>
+
+                    <p>✈ ${escapeHTML(flight.from)} → ${escapeHTML(flight.to)}</p>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <p>Departure: ${escapeHTML(flight.departure)}</p>
+
+                    <p>Return: ${flight.returnDate ? escapeHTML(flight.returnDate) : "One Way"}</p>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <p>Passengers: ${flight.passengers}</p>
+
+                    <p>${escapeHTML(flight.cabin)}</p>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <div class="price">
+                    PKR ${flight.price.toLocaleString("en-PK")}
+                    </div>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <button class="neon-btn select-flight w-100"
+                    data-id="${flight.id}">
+
+                    Book Now
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        `;
+
+    }
+
+
+    $("#searchResults").html(output);
+
+    $("#searchResults")[0].scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+});
+
+
+// ==========================================
+// 9. BOOK FLIGHT
+// ==========================================
+
+$(document).on("click", ".select-flight", function() {
+
+    if (!currentUser) {
+
+        alert("Please login before booking your flight!");
+
+        openLogin();
+
+        return;
+
+    }
+
+
+    let id = $(this).attr("data-id");
+
+
+    let selectedFlight = searchedFlights.find(function(flight) {
+
+        return flight.id === id;
+
+    });
+
+
+    if (!selectedFlight) {
+
+        alert("Flight details are no longer available. Please search again.");
+
+        return;
+
+    }
+
+
+    let newBooking = {
+
+        ...selectedFlight,
+
+        bookingID: "SG" + Date.now(),
+
+        email: currentUser.email,
+
+        customer: currentUser.name,
+
+        status: "Confirmed",
+
+        bookingDate: new Date().toLocaleDateString()
+
+    };
+
+
+    bookings.push(newBooking);
+
+    saveData();
+
+
+    alert(
+        "Congratulations! Your demo booking is confirmed.\nBooking ID: " +
+        newBooking.bookingID
+    );
+
+
+    showBookings();
+
+
+    $("#myBookings")[0].scrollIntoView({
+        behavior: "smooth"
+    });
+
+});
+
+
+// ==========================================
+// 10. MY BOOKINGS DASHBOARD
+// ==========================================
+
+function showBookings() {
+
+    if (!currentUser) {
+
+        $("#dashboardStats").html("");
+
+        $("#myBookingsList").html(
+            "<p class='empty-message'>Please login to view your bookings.</p>"
+        );
+
+        return;
+
+    }
+
+
+    let myBookings = bookings.filter(function(item) {
+
+        return item.email === currentUser.email;
+
+    });
+
+
+    let confirmed = myBookings.filter(function(item) {
+
+        return item.status === "Confirmed";
+
+    });
+
+
+    let cancelled = myBookings.filter(function(item) {
+
+        return item.status === "Cancelled";
+
+    });
+
+
+    $("#dashboardStats").html(`
+
+        <div class="col-sm-4">
+
+            <div class="dashboard-stats">
+
+                <p class="small-text">Total Bookings</p>
+
+                <h3>${myBookings.length}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-4">
+
+            <div class="dashboard-stats">
+
+                <p class="small-text">Confirmed</p>
+
+                <h3>${confirmed.length}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-4">
+
+            <div class="dashboard-stats">
+
+                <p class="small-text">Cancelled</p>
+
+                <h3>${cancelled.length}</h3>
+
+            </div>
+
+        </div>
+
+    `);
+
+
+    let filter = $("#bookingFilter").val();
+
+
+    let visibleBookings = myBookings.filter(function(item) {
+
+        return filter === "All" || item.status === filter;
+
+    });
+
+
+    if (visibleBookings.length === 0) {
+
+        $("#myBookingsList").html(
+            "<p class='empty-message'>No bookings found in this category.</p>"
+        );
+
+        return;
+
+    }
+
+
+    let output = "";
+
+
+    visibleBookings.slice().reverse().forEach(function(item) {
+
+        let cancelButton = "";
+
+        if (item.status === "Confirmed") {
+
+            cancelButton = `
+
+                <button class="neon-btn pink-btn cancel-booking"
+                data-id="${item.bookingID}">
+
+                Cancel Booking
+
+                </button>
+
+            `;
+
+        }
+
+
+        output += `
+
+        <div class="booking-record">
+
+            <div class="row align-items-center g-3">
+
+                <div class="col-md-3">
+
+                    <h5>${escapeHTML(item.airline)}</h5>
+
+                    <p>${escapeHTML(item.from)} → ${escapeHTML(item.to)}</p>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <p>Booking ID: ${escapeHTML(item.bookingID)}</p>
+
+                    <p>Departure: ${escapeHTML(item.departure)}</p>
+
+                    <p>Return: ${item.returnDate ? escapeHTML(item.returnDate) : "One Way"}</p>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <p>Passengers: ${item.passengers}</p>
+
+                    <p>Class: ${escapeHTML(item.cabin)}</p>
+
+                    <p class="${item.status === "Confirmed" ? "status-confirmed" : "status-cancelled"}">
+
+                    ${escapeHTML(item.status)}
+
+                    </p>
+
+                    <p>PKR ${item.price.toLocaleString("en-PK")}</p>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    ${cancelButton}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+
+    $("#myBookingsList").html(output);
+
+}
+
+
+// Update dashboard filter
+
+$("#bookingFilter").change(function() {
+
+    showBookings();
+
+});
+
+
+// ==========================================
+// 11. CANCEL BOOKING
+// ==========================================
+
+$(document).on("click", ".cancel-booking", function() {
+
+    if (!currentUser) return;
+
+
+    let id = $(this).attr("data-id");
+
+
+    let confirmCancel = confirm(
+        "Are you sure you want to cancel this demo booking?"
+    );
+
+
+    if (!confirmCancel) return;
+
+
+    let booking = bookings.find(function(item) {
+
+        return item.bookingID === id &&
+               item.email === currentUser.email;
+
+    });
+
+
+    if (booking && booking.status === "Confirmed") {
+
+        booking.status = "Cancelled";
+
+        saveData();
+
+        showBookings();
+
+        alert("Your demo booking has been cancelled!");
+
+    }
+
+});
+
+
+// ==========================================
+// 12. DESTINATION BOOK BUTTONS
+// ==========================================
+
+$(".book-destination").click(function() {
+
+    let city = $(this).attr("data-city");
+
+    $("#to").val(city);
+
+    $("#booking")[0].scrollIntoView({
+        behavior: "smooth"
+    });
+
+});
+
+
+// ==========================================
+// 13. CONTACT FORM
+// ==========================================
+
+$("#contactForm").submit(function(event) {
+
+    event.preventDefault();
+
+
+    let name = $("#contactName").val().trim();
+
+    let email = $("#contactEmail").val().trim();
+
+    let subject = $("#contactSubject").val().trim();
+
+    let message = $("#contactMessage").val().trim();
+
+
+    if (!name || !email || !subject || !message) {
+
+        alert("Please fill in all fields!");
+
+        return;
+
+    }
+
+
+    $("#contactResult").html(
+
+        "<p class='neon-text'>Thank you " +
+        escapeHTML(name) +
+        "! Your demo message has been received.</p>"
+
+    );
+
+
+    this.reset();
+
+});
+
+
+// ==========================================
+// 14. SKYGLOW INTERACTIVE 3D WORLD GLOBE
+// Transparent globe surface; country borders and country labels remain visible.
+// ==========================================
+
+const airportDetails = {
+    "Karachi": { title: "Karachi, Pakistan", airport: "Jinnah International Airport" },
+    "Lahore": { title: "Lahore, Pakistan", airport: "Allama Iqbal International Airport" },
+    "Islamabad": { title: "Islamabad, Pakistan", airport: "Islamabad International Airport" },
+    "Dubai": { title: "Dubai, UAE", airport: "Dubai International Airport" },
+    "London": { title: "London, United Kingdom", airport: "London Heathrow Airport" },
+    "Paris": { title: "Paris, France", airport: "Paris Charles de Gaulle Airport" },
+    "Istanbul": { title: "Istanbul, Türkiye", airport: "Istanbul Airport" },
+    "Kuala Lumpur": { title: "Kuala Lumpur, Malaysia", airport: "Kuala Lumpur International Airport" },
+    "Zurich": { title: "Zurich, Switzerland", airport: "Zurich Airport" }
+};
+
+function selectSkyGlowDestination(city) {
+    const details = airportDetails[city];
+    if (!details) return;
+
+    document.querySelectorAll(".destination-item").forEach(function(item) {
+        item.classList.toggle("active", item.dataset.city === city);
+    });
+
+    document.querySelectorAll(".map-point").forEach(function(point) {
+        point.classList.toggle("selected", point.dataset.city === city);
+    });
+
+    const selectedCity = document.getElementById("selectedCity");
+    const selectedAirport = document.getElementById("selectedAirport");
+    if (selectedCity) selectedCity.textContent = details.title;
+    if (selectedAirport) selectedAirport.textContent = details.airport;
+}
+
+const skyCities = [
+    { city:"Karachi", lat:24.8607, lng:67.0011 },
+    { city:"Lahore", lat:31.5204, lng:74.3587 },
+    { city:"Islamabad", lat:33.6844, lng:73.0479 },
+    { city:"Dubai", lat:25.2048, lng:55.2708 },
+    { city:"London", lat:51.5072, lng:-0.1276 },
+    { city:"Paris", lat:48.8566, lng:2.3522 },
+    { city:"Istanbul", lat:41.0082, lng:28.9784 },
+    { city:"Kuala Lumpur", lat:3.1390, lng:101.6869 },
+    { city:"Zurich", lat:47.3769, lng:8.5417 }
+];
+let skyGlobe = null;
+
+function roughCountryCenter(feature) {
+    const pts = [];
+    function walk(coords) {
+        if (!Array.isArray(coords)) return;
+        if (typeof coords[0] === "number" && typeof coords[1] === "number") { pts.push(coords); return; }
+        coords.forEach(walk);
+    }
+    walk(feature.geometry && feature.geometry.coordinates);
+    if (!pts.length) return { lat:0, lng:0 };
+    let lat = 0, lng = 0;
+    pts.forEach(function(pt){ lng += pt[0]; lat += pt[1]; });
+    return { lat:lat/pts.length, lng:lng/pts.length };
+}
+
+function selectSkyGlowDestination(city) {
+    const details = airportDetails[city];
+    if (!details) return;
+    document.querySelectorAll(".destination-item").forEach(function(item) {
+        item.classList.toggle("active", item.dataset.city === city);
+    });
+    const selectedCity = document.getElementById("selectedCity");
+    const selectedAirport = document.getElementById("selectedAirport");
+    if (selectedCity) selectedCity.textContent = details.title;
+    if (selectedAirport) selectedAirport.textContent = details.airport;
+    const place = skyCities.find(function(item){ return item.city === city; });
+    if (skyGlobe && place) skyGlobe.pointOfView({lat:place.lat, lng:place.lng, altitude:1.75}, 900);
+}
+
+document.querySelectorAll(".destination-item").forEach(function(item) {
+    item.addEventListener("click", function() { selectSkyGlowDestination(item.dataset.city); });
+});
+
+function startSkyGlowGlobe() {
+    const mount = document.getElementById("globeViz");
+    const loading = document.getElementById("globeLoading");
+    if (!mount || typeof Globe !== "function" || typeof topojson === "undefined") {
+        if (loading) loading.textContent = "The 3D globe needs an internet connection. Please refresh this page while online.";
+        return;
+    }
+    try {
+        skyGlobe = Globe()(mount)
+            .width(mount.clientWidth || 700)
+            .height(mount.clientHeight || 500)
+            .backgroundColor("rgba(0,0,0,0)")
+            .showGlobe(false)
+            .showAtmosphere(false)
+            .polygonsData([])
+            .polygonCapColor(function(){ return "rgba(0,0,0,0)"; })
+            .polygonSideColor(function(){ return "rgba(0,0,0,0)"; })
+            .polygonStrokeColor(function(){ return "rgba(68,222,255,.78)"; })
+            .polygonAltitude(0.006)
+            .polygonLabel(function(d){ return d.properties.name || "Country"; })
+            .labelsData([])
+            .labelLat(function(d){ return d.lat; })
+            .labelLng(function(d){ return d.lng; })
+            .labelText(function(d){ return d.name; })
+            .labelSize(0.48)
+            .labelColor(function(){ return "rgba(235,250,255,.92)"; })
+            .labelAltitude(0.012)
+            .labelDotRadius(0.10)
+            .labelIncludeDot(false)
+            .pointsData(skyCities)
+            .pointLat(function(d){ return d.lat; })
+            .pointLng(function(d){ return d.lng; })
+            .pointColor(function(){ return "#ffcf70"; })
+            .pointAltitude(0.018)
+            .pointRadius(0.24)
+            .pointLabel(function(d){ return d.city; })
+            .onPointClick(function(point){ selectSkyGlowDestination(point.city); });
+
+        skyGlobe.controls().autoRotate = true;
+        skyGlobe.controls().autoRotateSpeed = 0.32;
+        skyGlobe.controls().enableDamping = true;
+        skyGlobe.pointOfView({lat:25, lng:55, altitude:2.15});
+
+        fetch("https://unpkg.com/world-atlas@2/countries-110m.json")
+            .then(function(response){ if (!response.ok) throw new Error("Country data unavailable"); return response.json(); })
+            .then(function(world){
+                const countries = topojson.feature(world, world.objects.countries).features;
+                const labels = countries.map(function(feature){
+                    const center = roughCountryCenter(feature);
+                    return { name:feature.properties.name || "", lat:center.lat, lng:center.lng };
+                }).filter(function(item){ return item.name && Number.isFinite(item.lat) && Number.isFinite(item.lng); });
+                skyGlobe.polygonsData(countries).labelsData(labels);
+                if (loading) loading.classList.add("hidden");
+            })
+            .catch(function(){ if (loading) loading.textContent = "Could not load country borders. Check your internet connection and refresh."; });
+
+        const resizeGlobe = function(){
+            if (skyGlobe && mount.clientWidth && mount.clientHeight)
+                skyGlobe.width(mount.clientWidth).height(mount.clientHeight);
+        };
+        if (window.ResizeObserver) new ResizeObserver(resizeGlobe).observe(mount);
+        window.addEventListener("resize", resizeGlobe);
+    } catch (error) {
+        if (loading) loading.textContent = "Globe could not start. Please open this page in an updated Chrome browser with internet access.";
+        console.error("SkyGlow globe error:", error);
+    }
+}
+
+selectSkyGlowDestination("Karachi");
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startSkyGlowGlobe);
+else startSkyGlowGlobe();
+
+
+// ==========================================
+// 15. MAP RESPONSIVE LAYOUT
+// ==========================================
+
+// ==========================================
+// 16. JQUERY SCROLL ANIMATIONS
+// ==========================================
+
+function revealSections() {
+
+    $(".fade-up").each(function() {
+
+        let position = $(this).offset().top;
+
+        let scroll = $(window).scrollTop();
+
+        let height = $(window).height();
+
+
+        if (position < scroll + height - 50) {
+
+            $(this).addClass("show");
+
+        }
+
+    });
+
+}
+
+
+$(window).on("scroll", revealSections);
+
+revealSections();
+
+
+// ==========================================
+// 17. MOBILE NAVBAR CLOSE
+// ==========================================
+
+$(".navbar-nav .nav-link").click(function() {
+
+    $(".navbar-collapse").collapse("hide");
+
+});
+
+// ==========================================
+// 18. RELIABLE NAVBAR ACTIVE SECTION TRACKING
+// Contact is explicitly activated at the bottom of the page.
+// ==========================================
+(function setupSkyGlowScrollSpy(){
+    const navLinks = Array.from(document.querySelectorAll(".navbar-nav .nav-link[href^='#']"));
+    const sections = navLinks.map(function(link){
+        return document.querySelector(link.getAttribute("href"));
+    }).filter(Boolean);
+    function setActive(id){
+        navLinks.forEach(function(link){
+            const active = link.getAttribute("href") === "#" + id;
+            link.classList.toggle("active", active);
+            if (active) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
+        });
+    }
+    let ticking = false;
+    function updateActive(){
+        const marker = window.scrollY + (document.querySelector(".navbar")?.offsetHeight || 70) + 110;
+        let current = sections[0];
+        sections.forEach(function(section){ if (section.offsetTop <= marker) current = section; });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) {
+            const contact = document.getElementById("contact");
+            if (contact && navLinks.some(function(link){ return link.getAttribute("href") === "#contact"; })) current = contact;
+        }
+        if (current) setActive(current.id);
+        ticking = false;
+    }
+    window.addEventListener("scroll", function(){
+        if (!ticking) { window.requestAnimationFrame(updateActive); ticking = true; }
+    }, {passive:true});
+    window.addEventListener("resize", updateActive);
+    navLinks.forEach(function(link){
+        link.addEventListener("click", function(){
+            const id = link.getAttribute("href").slice(1);
+            setActive(id);
+            setTimeout(updateActive, 450);
+        });
+    });
+    window.addEventListener("load", updateActive);
+    updateActive();
+})();
+
+
+// ==========================================
+// 19. INITIAL PAGE LOAD
+// ==========================================
+
+updateUser();
+
+showBookings();
+
+
+const plane = document.querySelector(".plane");
+
+window.addEventListener("scroll", function () {
+    let scrollPosition = window.scrollY;
+    let pageHeight = document.documentElement.scrollHeight - window.innerHeight;
+    let progress = pageHeight > 0 ? scrollPosition / pageHeight : 0;
+    let planePosition = progress * (window.innerHeight + 150);
+
+    plane.style.top = (planePosition - 100) + "px";
+});
+</script>
+
+</body>
+</html>
